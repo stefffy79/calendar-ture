@@ -12,7 +12,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
-button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}.hd .tools{margin-bottom:0}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}.p u{display:block;text-decoration:none;color:var(--amb);font-weight:700}.pal{scrollbar-width:none}.pal::-webkit-scrollbar{display:none}@media (hover:hover) and (pointer:fine){.pal{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}.pal::-webkit-scrollbar{display:block;height:10px}.pal::-webkit-scrollbar-thumb{background:var(--mut);border-radius:6px}}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
+button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cp{padding:10px 12px;margin-bottom:8px}.cp div.v{font-size:20px;margin-top:0}.cp .bar{height:6px;margin:6px 0 4px}.cp .s b{color:var(--ink)}.cp .s b.neg{color:var(--red)}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}.hd .tools{margin-bottom:0}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}.p u{display:block;text-decoration:none;color:var(--amb);font-weight:700}.pal{scrollbar-width:none}.pal::-webkit-scrollbar{display:none}@media (hover:hover) and (pointer:fine){.pal{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}.pal::-webkit-scrollbar{display:block;height:10px}.pal::-webkit-scrollbar-thumb{background:var(--mut);border-radius:6px}}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .top .mt{font-size:19px;text-align:center;flex:1}.top .mt b{font-weight:700}.top .mt span{color:var(--mut);font-weight:500}
 .nav{width:40px;height:40px;padding:0;font-size:20px;border-radius:12px}
@@ -100,10 +101,10 @@ const nk=Object.keys(S.ex).filter(k=>k.startsWith(ym())&&S.ex[k].n).sort(),nh=nk
 $('#app').innerHTML=`<div class="hd"><div class="top"><button class="nav" onclick="nav(-1)">‹</button><div class="mt"><b>${LUNI[m]}</b> <span>${y}</span></div><button class="nav" onclick="nav(1)">›</button></div>
 <div class="tools"><button onclick="goToday()">Azi</button><button onclick="shT()">Șabloane</button><button onclick="shG()">Ciclu</button><button onclick="shS()">Setări</button></div></div>
 ${al}
-<div class="grid2"><div class="card st"><small>Ore lucrate</small><div class="v">${fh(I.w)}</div><div class="s">normă personală ${fh(I.norm)} (8h × ${I.wd-I.ex} zile lucr.)<br>normă generală ${fh(I.gen)} (8h × ${I.wd} zile lucr.)</div></div>
-<div class="card st"><small>Ore noapte</small><div class="v">${fh(I.n)}</div><div class="s">22:00 – 06:00</div></div></div>
-<div class="card st" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small>Ore SDSL (weekend + sărbători)</small><div class="v">${fh(I.s)}</div></div><div class="s" style="text-align:right">prag ${S.cfg.pct}% din ${fh(I.gen)}<br><b>${fh(lim)}</b><br>întregi (rotunjit în jos): <b>${Math.floor(lim/60)}h</b></div></div>
-<div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div><div class="s">${Math.round(ratio*100)}% din prag · ${I.s>Math.floor(lim/60)*60?`depășire: <b class="neg">${fh(I.s-Math.floor(lim/60)*60)}</b> (${fh(I.s)} − ${Math.floor(lim/60)}h)`:`rămase până la limită: <b>${fh(Math.floor(lim/60)*60-I.s)}</b>`}</div></div>
+<div class="card st cp"><div class="g3"><div><small>Ore lucrate</small><div class="v">${fh(I.w)}</div></div><div><small>Ore noapte</small><div class="v">${fh(I.n)}</div></div><div><small>Ore SDSL</small><div class="v ${ratio>=1?'neg':''}">${fh(I.s)}</div></div></div>
+<div class="s" style="margin-top:6px">Normă personală <b>${fh(I.norm)}</b> (8h × ${I.wd-I.ex}) · generală <b>${fh(I.gen)}</b> (8h × ${I.wd})</div>
+<div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div>
+<div class="s">Prag SDSL ${S.cfg.pct}% din ${fh(I.gen)}: <b>${fh(lim)}</b> (întregi <b>${Math.floor(lim/60)}h</b>) · ${Math.round(ratio*100)}% · ${I.s>Math.floor(lim/60)*60?`depășire <b class="neg">${fh(I.s-Math.floor(lim/60)*60)}</b> (${fh(I.s)} − ${Math.floor(lim/60)}h)`:`rămase <b>${fh(Math.floor(lim/60)*60-I.s)}</b>`}</div></div>
 <div class="dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Jo</span><span>Vi</span><span>Sâ</span><span>Du</span></div><div class="cal">${cells}</div>
 <h3>Ore suplimentare</h3><div class="card">
 <div class="row"><span>Ore lucrate în lună</span><b>${fh(I.w)}</b></div>${xs?`<div class="row"><span>din care peste program (net)</span><b>${xs>0?'+':''}${fh(xs)}</b></div>`:''}
@@ -113,7 +114,7 @@ ${al}
 <div class="row"><span>= Ore suplimentare</span><b class="${ot>0?'pos':ot<0?'neg':''}">${ot<0?'deficit ':''}${fh(ot)}</b></div>
 <div class="row"><span>− Compensate cu timp liber (ore)</span><input type="number" step="0.25" min="0" inputmode="decimal" value="${r2(I.comp/60)}" onchange="setP(this.value)"></div>
 <div class="row"><span><b style="color:var(--ink)">Report în luna următoare</b></span><b>${fh(I.out)}</b></div>
-<div class="note">Reportul se adaugă automat la orele lucrate din luna următoare. Dacă ai alocat zile libere pentru suplimentare, trece orele în „Compensate”.</div></div>${nh}`;
+</div>${nh}`;
 $('#pal').innerHTML=S.tpl.map(t=>`<button class="chip ${brush===t.id?'on':''}" style="--c:${t.c}" onclick="setB('${t.id}')">${esc(t.n)}</button>`).join('')+`<button class="chip ${brush==='d'?'on':''}" style="--c:#f59e0b" onclick="setB('d')">📝 Detalii</button><button class="chip ${brush==='x'?'on':''}" style="--c:#94a3b8" onclick="setB('x')">⌫ Șterge</button>`}
 function nav(d){cur.m+=d;if(cur.m>11){cur.m=0;cur.y++}if(cur.m<0){cur.m=11;cur.y--}render()}
 function goToday(){cur={y:now.getFullYear(),m:now.getMonth()};render()}
