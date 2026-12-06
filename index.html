@@ -1,19 +1,18 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><title>Ture Serviciu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ture"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--ink:#0f1b2d;--mut:#64748b;--line:#e2e8f0;--acc:#0f766e;--accs:#ccfbf1;--red:#dc2626;--reds:#fee2e2;--amb:#b45309;--ambs:#fef3c7;--grn:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--ink:#e8edf6;--mut:#93a1b8;--line:#25314a;--acc:#2dd4bf;--accs:#134e4a;--red:#f87171;--reds:#451a1a;--amb:#fbbf24;--ambs:#422006;--grn:#4ade80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e8edf6;--mut:#93a1b8;--line:#25314a;--acc:#2dd4bf;--accs:#134e4a;--red:#f87171;--reds:#451a1a;--amb:#fbbf24;--ambs:#422006;--grn:#4ade80;color-scheme:dark}
+:root{--bg:#0b1220;--card:#131c2e;--ink:#e8edf6;--mut:#93a1b8;--line:#25314a;--acc:#2dd4bf;--accs:#134e4a;--red:#f87171;--reds:#451a1a;--amb:#fbbf24;--ambs:#422006;--grn:#4ade80;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme="light"]{--bg:#f3f5f9;--card:#fff;--ink:#0f1b2d;--mut:#64748b;--line:#e2e8f0;--acc:#0f766e;--accs:#ccfbf1;--red:#dc2626;--reds:#fee2e2;--amb:#b45309;--ambs:#fef3c7;--grn:#15803d;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
-button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}.p u{display:block;text-decoration:none;color:var(--amb);font-weight:700}.pal{scrollbar-width:none}.pal::-webkit-scrollbar{display:none}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
+button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}.p u{display:block;text-decoration:none;color:var(--amb);font-weight:700}.pal{scrollbar-width:none}.pal::-webkit-scrollbar{display:none}@media (hover:hover) and (pointer:fine){.pal{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}.pal::-webkit-scrollbar{display:block;height:10px}.pal::-webkit-scrollbar-thumb{background:var(--mut);border-radius:6px}}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .top .mt{font-size:19px;text-align:center;flex:1}.top .mt b{font-weight:700}.top .mt span{color:var(--mut);font-weight:500}
 .nav{width:40px;height:40px;padding:0;font-size:20px;border-radius:12px}
@@ -63,6 +62,7 @@ let S={tpl:[
 {id:'t7',n:'Concediu',c:'#10b981',free:1,excl:1},{id:'t8',n:'Învoire',c:'#14b8a6',free:1,excl:1}],
 shifts:{},cfg:{pct:40,alert:true},mon:{},ex:{}};
 try{const r=localStorage.getItem('ture_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const applyT=()=>{const t=S.cfg.theme==='light'?'light':'dark',m=document.querySelector('meta[name=theme-color]');document.documentElement.dataset.theme=t;if(m)m.content=t==='light'?'#f3f5f9':'#0b1220'};applyT();
 const save=()=>{try{localStorage.setItem('ture_v1',JSON.stringify(S))}catch(e){}};
 const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()},brush=(S.tpl[0]||{}).id,gen={seq:[],start:'',n:1},ed=null;
 const tp=id=>S.tpl.find(x=>x.id===id);
@@ -163,6 +163,7 @@ for(let dt=new Date(y,m-1,d);dt<=end;dt.setDate(dt.getDate()+1),i++){const k=dk(
 save();cur={y,m:m-1};cl()}
 /* setări */
 function shS(){op(`<h2>Setări <button onclick="cl()">✕</button></h2>
+<div class="f"><label>Temă</label><select onchange="S.cfg.theme=this.value;save();applyT()"><option value="dark" ${S.cfg.theme!=='light'?'selected':''}>Închisă (implicit)</option><option value="light" ${S.cfg.theme==='light'?'selected':''}>Luminoasă</option></select></div>
 <div class="f"><label>Prag alertă SDSL (% din norma lunară generală)</label><input type="number" min="1" max="100" value="${S.cfg.pct}" onchange="S.cfg.pct=Math.max(1,+this.value||40);save()"></div>
 <div class="f"><label>Alertă SDSL</label><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${S.cfg.alert?'checked':''} onchange="S.cfg.alert=this.checked;save()"><span class="note" style="margin:0">afișează avertisment la 90% și la depășirea pragului</span></div></div>
 <div class="note">Norma generală = 8h × zile lucrătoare (luni–vineri, fără sărbători legale) și stabilește dreptul SDSL; norma personală scade zilele de concediu/învoire și se folosește la orele suplimentare. Orele sunt atribuite lunii în care se efectuează (tura peste miezul nopții se împarte automat). Datele sunt salvate local pe acest dispozitiv.</div>
@@ -177,7 +178,8 @@ try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share
 let pend=null;
 function bkImp(i){const f=i.files[0];i.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;if(!Array.isArray(d.tpl)||!d.shifts||typeof d.shifts!=='object')throw 0;pend=d;
 op(`<h2>Importă date <button onclick="cl()">✕</button></h2><p>Fișier valid: <b>${Object.keys(d.shifts).length}</b> zile programate, <b>${d.tpl.length}</b> șabloane.</p><p class="note">Datele actuale de pe acest dispozitiv vor fi înlocuite.</p><p style="display:flex;gap:8px"><button class="pr" style="flex:1" onclick="bkOk()">Înlocuiește datele</button><button onclick="cl()">Anulează</button></p>`)}catch(e){op('<h2>Fișier invalid <button onclick="cl()">✕</button></h2><p>Nu este o copie de siguranță validă.</p>')}};r.readAsText(f)}
-function bkOk(){S=Object.assign({tpl:[],shifts:{},cfg:{pct:40,alert:true},mon:{},ex:{}},pend);brush=(S.tpl[0]||{}).id;save();cl()}
+function bkOk(){S=Object.assign({tpl:[],shifts:{},cfg:{pct:40,alert:true},mon:{},ex:{}},pend);applyT();brush=(S.tpl[0]||{}).id;save();cl()}
+$('#pal').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
