@@ -13,7 +13,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
-.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
+button:disabled{opacity:.3;cursor:default}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .top .mt{font-size:19px;text-align:center;flex:1}.top .mt b{font-weight:700}.top .mt span{color:var(--mut);font-weight:500}
 .nav{width:40px;height:40px;padding:0;font-size:20px;border-radius:12px}
@@ -50,7 +50,7 @@ h3{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05e
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="pal" id="pal"></div>
-<input type="file" id="imp" accept=".json,application/json" hidden onchange="bkImp(this)">
+<input type="file" id="imp" accept=".json,.txt,text/plain,application/json" hidden onchange="bkImp(this)">
 <div class="ov" id="ov" onclick="if(event.target===this)cl()"><div class="sh" id="sh"></div></div>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),dk=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
@@ -81,7 +81,7 @@ const [y,m,d]=k.split('-').map(Number),[sh,sm]=t.s.split(':').map(Number),[eh,em
 let st=sh*60+sm,en=eh*60+em;if(en<=st)en+=1440;
 for(let i=st;i<en;i++){const dt=new Date(y,m-1,d,0,i),yy=dt.getFullYear(),mm=dt.getMonth(),h=dt.getHours(),key=yy+'-'+pad(mm+1),r=R[key]||(R[key]={w:0,n:0,s:0});
 r.w++;if(h>=22||h<6)r.n++;if(isWE(yy,mm,dt.getDate())||isH(yy,mm,dt.getDate()))r.s++}}return R}
-function norm(y,m){let wd=0,ex=0;for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++)if(!isWE(y,m,d)&&!isH(y,m,d)){wd++;const t=tp(S.shifts[dk(y,m,d)]);if(t&&t.free&&t.excl)ex++}return{wd,ex,norm:(wd-ex)*480}}
+function norm(y,m){let wd=0,ex=0;for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++)if(!isWE(y,m,d)&&!isH(y,m,d)){wd++;const t=tp(S.shifts[dk(y,m,d)]);if(t&&t.free&&t.excl)ex++}return{wd,ex,gen:wd*480,norm:(wd-ex)*480}}
 const earliest=()=>{const k=Object.keys(S.shifts).map(x=>x.slice(0,7)).concat(Object.keys(S.mon));return k.length?k.sort()[0]:null};
 function info(y,m,R,memo){const ym=y+'-'+pad(m+1);if(memo[ym])return memo[ym];
 const r=R[ym]||{w:0,n:0,s:0},nm=norm(y,m),f=earliest();let auto=0;
@@ -89,8 +89,8 @@ if(f&&ym>f)auto=info(m?y:y-1,m?m-1:11,R,memo).out;
 const mo=S.mon[ym]||{},cin=mo.carry!=null?mo.carry:auto,tot=r.w+cin,ot=tot-nm.norm,comp=mo.comp||0,out=Math.max(0,ot-comp);
 return memo[ym]={...r,...nm,cin,auto,tot,ot,comp,out,manual:mo.carry!=null}}
 const ym=()=>cur.y+'-'+pad(cur.m+1);
-function render(){const {y,m}=cur,R=compute(),I=info(y,m,R,{}),lim=I.norm*S.cfg.pct/100,ratio=lim>0?I.s/lim:0,tk=dk(now.getFullYear(),now.getMonth(),now.getDate());
-let al='';if(S.cfg.alert){if(ratio>=1)al=`<div class="al red">⚠ Prag SDSL depășit: ${fh(I.s)} din ${fh(lim)} (${S.cfg.pct}% din normă)</div>`;else if(ratio>=.9)al=`<div class="al amb">Atenție: mai ai ${fh(lim-I.s)} până la pragul SDSL de ${S.cfg.pct}%</div>`}
+function render(){const {y,m}=cur,R=compute(),I=info(y,m,R,{}),lim=I.gen*S.cfg.pct/100,ratio=lim>0?I.s/lim:0,tk=dk(now.getFullYear(),now.getMonth(),now.getDate());
+let al='';if(S.cfg.alert){if(ratio>=1)al=`<div class="al red">⚠ Prag SDSL depășit: ${fh(I.s)} din ${fh(lim)} (${S.cfg.pct}% din norma generală)</div>`;else if(ratio>=.9)al=`<div class="al amb">Atenție: mai ai ${fh(lim-I.s)} până la pragul SDSL de ${S.cfg.pct}%</div>`}
 if(Object.keys(S.shifts).length&&(!S.bk||Date.now()-S.bk>2592e6))al+=`<div class="al amb">Nu ai salvat o copie de siguranță de peste 30 de zile. <button onclick="bkExp()" style="margin-left:6px;padding:4px 10px;font-size:12px">Salvează acum</button></div>`;
 const off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();let cells='<div></div>'.repeat(off);
 for(let d=1;d<=dim;d++){const k=dk(y,m,d),t=tp(S.shifts[k]),h=isH(y,m,d),T=x=>x.endsWith(':00')?x.slice(0,2):x;
@@ -99,16 +99,16 @@ const ot=I.ot;
 $('#app').innerHTML=`<div class="top"><button class="nav" onclick="nav(-1)">‹</button><div class="mt"><b>${LUNI[m]}</b> <span>${y}</span></div><button class="nav" onclick="nav(1)">›</button></div>
 <div class="tools"><button onclick="goToday()">Azi</button><button onclick="shT()">Șabloane</button><button onclick="shG()">Ciclu</button><button onclick="shS()">Setări</button></div>
 ${al}
-<div class="grid2"><div class="card st"><small>Ore lucrate</small><div class="v">${fh(I.w)}</div><div class="s">normă ${fh(I.norm)}</div></div>
+<div class="grid2"><div class="card st"><small>Ore lucrate</small><div class="v">${fh(I.w)}</div><div class="s">normă personală ${fh(I.norm)}<br>normă generală ${fh(I.gen)}</div></div>
 <div class="card st"><small>Ore noapte</small><div class="v">${fh(I.n)}</div><div class="s">22:00 – 06:00</div></div></div>
-<div class="card st" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small>Ore SDSL (weekend + sărbători)</small><div class="v">${fh(I.s)}</div></div><div class="s" style="text-align:right">prag ${S.cfg.pct}%<br><b>${fh(lim)}</b></div></div>
+<div class="card st" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small>Ore SDSL (weekend + sărbători)</small><div class="v">${fh(I.s)}</div></div><div class="s" style="text-align:right">prag ${S.cfg.pct}% din ${fh(I.gen)}<br><b>${fh(lim)}</b></div></div>
 <div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div><div class="s">${Math.round(ratio*100)}% din prag</div></div>
 <div class="dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Jo</span><span>Vi</span><span>Sâ</span><span>Du</span></div><div class="cal">${cells}</div>
 <h3>Ore suplimentare</h3><div class="card">
 <div class="row"><span>Ore lucrate în lună</span><b>${fh(I.w)}</b></div>
 <div class="row"><span>+ Report din luna anterioară (ore)${I.manual?' · manual':''}</span><input type="number" step="0.25" inputmode="decimal" value="${r2(I.cin/60)}" onchange="setC(this.value,${r2(I.auto/60)})"></div>
 <div class="row"><span>= Total ore</span><b>${fh(I.tot)}</b></div>
-<div class="row"><span>− Normă (${I.wd - I.ex} zile × 8h${I.ex?`, ${I.ex} excluse`:''})</span><b>${fh(I.norm)}</b></div>
+<div class="row"><span>− Normă personală (${I.wd - I.ex} zile × 8h${I.ex?`, ${I.ex} excluse`:''})</span><b>${fh(I.norm)}</b></div>
 <div class="row"><span>= Ore suplimentare</span><b class="${ot>0?'pos':ot<0?'neg':''}">${ot<0?'deficit ':''}${fh(ot)}</b></div>
 <div class="row"><span>− Compensate cu timp liber (ore)</span><input type="number" step="0.25" min="0" inputmode="decimal" value="${r2(I.comp/60)}" onchange="setP(this.value)"></div>
 <div class="row"><span><b style="color:var(--ink)">Report în luna următoare</b></span><b>${fh(I.out)}</b></div>
@@ -122,7 +122,7 @@ function setC(v,auto){const o=S.mon[ym()]||(S.mon[ym()]={});if(v===''||r2(+v)===
 function setP(v){const o=S.mon[ym()]||(S.mon[ym()]={});o.comp=Math.max(0,Math.round(+v*60));save();render()}
 const op=h=>{$('#sh').innerHTML=h;$('#ov').classList.add('on')},cl=()=>{$('#ov').classList.remove('on');render()};
 /* șabloane */
-function shT(){op(`<h2>Șabloane de tură <button onclick="cl()">✕</button></h2>${S.tpl.map(t=>`<div class="tr"><span class="dot" style="--c:${t.c}"></span><em>${esc(t.n)}</em><small>${t.free?(t.excl?'liber · exclus din normă':'liber'):t.s+' – '+t.e}</small><button onclick="edT('${t.id}')">Editează</button></div>`).join('')}<p><button class="pr" onclick="edT('new')">+ Șablon nou</button></p>`)}
+function shT(){op(`<h2>Șabloane de tură <button onclick="cl()">✕</button></h2>${S.tpl.map((t,i)=>`<div class="tr"><span class="dot" style="--c:${t.c}"></span><em>${esc(t.n)}<small style="display:block;font-weight:400">${t.free?(t.excl?'liber · exclus din normă':'liber'):t.s+' – '+t.e}</small></em><button ${i?'':'disabled'} onclick="mv(${i},-1)">▲</button><button ${i<S.tpl.length-1?'':'disabled'} onclick="mv(${i},1)">▼</button><button onclick="edT('${t.id}')">✎</button></div>`).join('')}<div class="note">Ordinea de aici (▲▼) se păstrează și în bara de sub calendar.</div><p><button class="pr" onclick="edT('new')">+ Șablon nou</button></p>`)}
 function edT(id){ed=id==='new'?{id:'t'+Date.now(),n:'',c:'#2563eb',s:'08:00',e:'20:00',isNew:1}:{...tp(id)};
 op(`<h2>${ed.isNew?'Șablon nou':'Editare șablon'} <button onclick="shT()">←</button></h2>
 <div class="f"><label>Nume</label><input id="en" value="${esc(ed.n)}"></div><div class="f"><label>Culoare</label><input id="ec" type="color" value="${ed.c}"></div>
@@ -135,6 +135,7 @@ function svT(){const f=$('#et').value==='1',t={id:ed.id,n:$('#en').value.trim()|
 if(f){t.free=1;if($('#exc').checked)t.excl=1}else{t.s=$('#es').value||'08:00';t.e=$('#ee').value||'20:00'}
 const i=S.tpl.findIndex(x=>x.id===t.id);if(i<0)S.tpl.push(t);else S.tpl[i]=t;if(!tp(brush)&&brush!=='x')brush=t.id;save();shT()}
 function dlT(){S.tpl=S.tpl.filter(x=>x.id!==ed.id);for(const k in S.shifts)if(S.shifts[k]===ed.id)delete S.shifts[k];if(brush===ed.id)brush=(S.tpl[0]||{}).id;save();shT()}
+function mv(i,d){const j=i+d;if(j<0||j>=S.tpl.length)return;[S.tpl[i],S.tpl[j]]=[S.tpl[j],S.tpl[i]];save();shT()}
 /* generator ciclu */
 function shG(){if(!gen.start)gen.start=dk(cur.y,cur.m,1);
 op(`<h2>Generator de ciclu <button onclick="cl()">✕</button></h2><div class="note" style="margin:0 0 8px">Alcătuiește ordinea zilelor (ex. Zi → Noapte → Liber → Liber); se repetă de la data de start.</div>
@@ -148,16 +149,17 @@ for(let dt=new Date(y,m-1,d);dt<=end;dt.setDate(dt.getDate()+1),i++){const k=dk(
 save();cur={y,m:m-1};cl()}
 /* setări */
 function shS(){op(`<h2>Setări <button onclick="cl()">✕</button></h2>
-<div class="f"><label>Prag alertă SDSL (% din norma lunară)</label><input type="number" min="1" max="100" value="${S.cfg.pct}" onchange="S.cfg.pct=Math.max(1,+this.value||40);save()"></div>
+<div class="f"><label>Prag alertă SDSL (% din norma lunară generală)</label><input type="number" min="1" max="100" value="${S.cfg.pct}" onchange="S.cfg.pct=Math.max(1,+this.value||40);save()"></div>
 <div class="f"><label>Alertă SDSL</label><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${S.cfg.alert?'checked':''} onchange="S.cfg.alert=this.checked;save()"><span class="note" style="margin:0">afișează avertisment la 90% și la depășirea pragului</span></div></div>
-<div class="note">Norma = 8h × zile lucrătoare (luni–vineri, fără sărbători legale). Orele sunt atribuite lunii în care se efectuează (tura peste miezul nopții se împarte automat). Datele sunt salvate local pe acest dispozitiv.</div>
+<div class="note">Norma generală = 8h × zile lucrătoare (luni–vineri, fără sărbători legale) și stabilește dreptul SDSL; norma personală scade zilele de concediu/învoire și se folosește la orele suplimentare. Orele sunt atribuite lunii în care se efectuează (tura peste miezul nopții se împarte automat). Datele sunt salvate local pe acest dispozitiv.</div>
 <h3>Copie de siguranță</h3><div class="note" style="margin:0 0 8px">Datele se salvează automat pe acest dispozitiv. Pentru siguranță sau transfer pe alt telefon, exportă un fișier și importă-l pe celălalt dispozitiv. Ultima copie: <b>${S.bk?new Date(S.bk).toLocaleDateString('ro-RO'):'niciodată'}</b></div>
-<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="pr" style="flex:1" onclick="bkExp()">Salvează copie (.json)</button>${navigator.canShare?'<button style="flex:1" onclick="bkExp(true)">Partajează</button>':''}<button style="flex:1" onclick="$('#imp').click()">Importă</button></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="pr" style="flex:1" onclick="bkExp()">Salvează copie (.json)</button>${navigator.share?'<button style="flex:1" onclick="bkShare()">Partajează</button>':''}<button style="flex:1" onclick="$('#imp').click()">Importă</button></p>
 <p><button class="dg" id="rs" onclick="rst(this)">Șterge toate datele</button></p>`)}
 function rst(b){if(b.dataset.c){S.shifts={};S.mon={};save();cl()}else{b.dataset.c=1;b.textContent='Apasă din nou pentru confirmare'}}
-function bkExp(sh){S.bk=Date.now();save();const n='ture-backup-'+new Date().toISOString().slice(0,10)+'.json',f=new File([JSON.stringify({app:'ture-serviciu',v:1,exported:new Date().toISOString(),data:S},null,1)],n,{type:'application/json'});
-if(sh&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:n}).catch(()=>{});
-else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}render()}
+const bkJ=()=>JSON.stringify({app:'ture-serviciu',v:1,exported:new Date().toISOString(),data:S},null,1),bkN=e=>'ture-backup-'+new Date().toISOString().slice(0,10)+e;
+function bkExp(){S.bk=Date.now();save();const f=new File([bkJ()],bkN('.json'),{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);render()}
+async function bkShare(){const j=bkJ(),f=new File([j],bkN('.txt'),{type:'text/plain'});
+try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else await navigator.share({title:f.name,text:j});S.bk=Date.now();save();render()}catch(e){if(!e||e.name!=='AbortError')bkExp()}}
 let pend=null;
 function bkImp(i){const f=i.files[0];i.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;if(!Array.isArray(d.tpl)||!d.shifts||typeof d.shifts!=='object')throw 0;pend=d;
 op(`<h2>Importă date <button onclick="cl()">✕</button></h2><p>Fișier valid: <b>${Object.keys(d.shifts).length}</b> zile programate, <b>${d.tpl.length}</b> șabloane.</p><p class="note">Datele actuale de pe acest dispozitiv vor fi înlocuite.</p><p style="display:flex;gap:8px"><button class="pr" style="flex:1" onclick="bkOk()">Înlocuiește datele</button><button onclick="cl()">Anulează</button></p>`)}catch(e){op('<h2>Fișier invalid <button onclick="cl()">✕</button></h2><p>Nu este o copie de siguranță validă.</p>')}};r.readAsText(f)}
