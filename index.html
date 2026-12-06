@@ -101,8 +101,8 @@ $('#app').innerHTML=`<div class="top"><button class="nav" onclick="nav(-1)">‹<
 ${al}
 <div class="grid2"><div class="card st"><small>Ore lucrate</small><div class="v">${fh(I.w)}</div><div class="s">normă personală ${fh(I.norm)}<br>normă generală ${fh(I.gen)}</div></div>
 <div class="card st"><small>Ore noapte</small><div class="v">${fh(I.n)}</div><div class="s">22:00 – 06:00</div></div></div>
-<div class="card st" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small>Ore SDSL (weekend + sărbători)</small><div class="v">${fh(I.s)}</div></div><div class="s" style="text-align:right">prag ${S.cfg.pct}% din ${fh(I.gen)}<br><b>${fh(lim)}</b></div></div>
-<div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div><div class="s">${Math.round(ratio*100)}% din prag</div></div>
+<div class="card st" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><small>Ore SDSL (weekend + sărbători)</small><div class="v">${fh(I.s)}</div></div><div class="s" style="text-align:right">prag ${S.cfg.pct}% din ${fh(I.gen)}<br><b>${fh(lim)}</b><br>întregi (rotunjit în jos): <b>${Math.floor(lim/60)}h</b></div></div>
+<div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div><div class="s">${Math.round(ratio*100)}% din prag · ${I.s>Math.floor(lim/60)*60?`depășire: <b class="neg">${fh(I.s-Math.floor(lim/60)*60)}</b> (${fh(I.s)} − ${Math.floor(lim/60)}h)`:`rămase până la limită: <b>${fh(Math.floor(lim/60)*60-I.s)}</b>`}</div></div>
 <div class="dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Jo</span><span>Vi</span><span>Sâ</span><span>Du</span></div><div class="cal">${cells}</div>
 <h3>Ore suplimentare</h3><div class="card">
 <div class="row"><span>Ore lucrate în lună</span><b>${fh(I.w)}</b></div>
