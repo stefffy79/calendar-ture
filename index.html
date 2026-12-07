@@ -12,7 +12,18 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
-button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cp{padding:10px 12px;margin-bottom:8px}.cp div.v{font-size:20px;margin-top:0}.cp .bar{height:6px;margin:6px 0 4px}.cp .s b{color:var(--ink)}.cp .s b.neg{color:var(--red)}
+button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}#rep{display:none;color:#111;background:#fff;font:8pt/1.2 Inter,Arial,sans-serif}
+#rep .fi{transform-origin:0 0}
+#rep .hd2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #0f766e;margin-bottom:3px}#rep h1{font-size:13pt;margin:0}#rep .sub{color:#555;font-size:7.5pt}
+#rep h2{font-size:9pt;margin:5px 0 2px}
+#rep table{width:100%;border-collapse:collapse;table-layout:fixed}#rep td,#rep th{border:1px solid #cbd5e1;padding:.4mm 1.5mm;text-align:left;font-size:7.5pt;overflow:hidden}#rep th{background:#e2e8f0}
+#rep .sm2{display:flex;gap:4mm}#rep .sm2 table{flex:1}#rep .sm td.v{font-weight:700;text-align:right}#rep .dtl{font-size:7pt;color:#333;margin:2px 0 0}
+#rep .cl td{height:11mm;vertical-align:top;width:14.28%;padding:.5mm 1mm}#rep .cl td.o,#rep .dy tr.o td{background:#fdecec}#rep .cl th{text-align:center}
+#rep .pl{font-size:6.5pt;line-height:1.15;padding:0 1mm;margin-top:.4mm;border-radius:1px}#rep .pl u{text-decoration:none;font-weight:700;color:#b45309}
+#rep .dt{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px}#rep .lg{margin-right:10px;font-size:7pt;white-space:nowrap}#rep .lgd{margin-top:3px}
+#rep .dy td{font-size:7pt;padding:.3mm 1.2mm;line-height:1.15}#rep tr.tt td{font-weight:700;background:#f1f5f9}#rep .fn{font-size:6.5pt;color:#555;margin-top:3px}
+@media print{@page{size:A4;margin:8mm}html,body{background:#fff!important;max-width:none!important;margin:0!important;padding:0!important}body>*:not(#rep){display:none!important}#rep{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}body::before{display:none!important}}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cp{padding:10px 12px;margin-bottom:8px}.cp div.v{font-size:20px;margin-top:0}.cp .bar{height:6px;margin:6px 0 4px}.cp .bar.g i{background:var(--grn)}.cp .s b{color:var(--ink)}.cp .s b.neg{color:var(--red)}
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}.hd .tools{margin-bottom:0}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}.p u{display:block;text-decoration:none;color:var(--amb);font-weight:700}.pal{scrollbar-width:none}.pal::-webkit-scrollbar{display:none}@media (hover:hover) and (pointer:fine){.pal{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}.pal::-webkit-scrollbar{display:block;height:10px}.pal::-webkit-scrollbar-thumb{background:var(--mut);border-radius:6px}}.wrap{padding:14px 14px calc(120px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .top .mt{font-size:19px;text-align:center;flex:1}.top .mt b{font-weight:700}.top .mt span{color:var(--mut);font-weight:500}
@@ -91,7 +102,7 @@ const mo=S.mon[ym]||{},cin=mo.carry!=null?mo.carry:auto,tot=r.w+cin,ot=tot-nm.no
 return memo[ym]={...r,...nm,cin,auto,tot,ot,comp,out,manual:mo.carry!=null}}
 const ym=()=>cur.y+'-'+pad(cur.m+1);
 function render(){const {y,m}=cur,R=compute(),I=info(y,m,R,{}),lim=I.gen*S.cfg.pct/100,ratio=lim>0?I.s/lim:0,tk=dk(now.getFullYear(),now.getMonth(),now.getDate());
-let al='';if(S.cfg.alert){if(ratio>=1)al=`<div class="al red">⚠ Prag SDSL depășit: ${fh(I.s)} din ${fh(lim)} (${S.cfg.pct}% din norma generală)</div>`;else if(ratio>=.9)al=`<div class="al amb">Atenție: mai ai ${fh(lim-I.s)} până la pragul SDSL de ${S.cfg.pct}%</div>`}
+let al='';if(S.cfg.alert){if(ratio>1)al=`<div class="al red">⚠ Prag SDSL depășit: ${fh(I.s)} din ${fh(lim)} (${S.cfg.pct}% din norma generală)</div>`;else if(ratio>=.9)al=`<div class="al amb">Atenție: mai ai ${fh(lim-I.s)} până la pragul SDSL de ${S.cfg.pct}%</div>`}
 if(Object.keys(S.shifts).length&&(!S.bk||Date.now()-S.bk>2592e6))al+=`<div class="al amb">Nu ai salvat o copie de siguranță de peste 30 de zile. <button onclick="bkExp()" style="margin-left:6px;padding:4px 10px;font-size:12px">Salvează acum</button></div>`;
 const off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();let cells='<div></div>'.repeat(off);
 for(let d=1;d<=dim;d++){const k=dk(y,m,d),t=tp(S.shifts[k]),h=isH(y,m,d),T=x=>x.endsWith(':00')?x.slice(0,2):x,e=S.ex[k]||{};
@@ -101,9 +112,9 @@ const nk=Object.keys(S.ex).filter(k=>k.startsWith(ym())&&S.ex[k].n).sort(),nh=nk
 $('#app').innerHTML=`<div class="hd"><div class="top"><button class="nav" onclick="nav(-1)">‹</button><div class="mt"><b>${LUNI[m]}</b> <span>${y}</span></div><button class="nav" onclick="nav(1)">›</button></div>
 <div class="tools"><button onclick="goToday()">Azi</button><button onclick="shT()">Șabloane</button><button onclick="shG()">Ciclu</button><button onclick="shS()">Setări</button></div></div>
 ${al}
-<div class="card st cp"><div class="g3"><div><small>Ore lucrate</small><div class="v">${fh(I.w)}</div></div><div><small>Ore noapte</small><div class="v">${fh(I.n)}</div></div><div><small>Ore SDSL</small><div class="v ${ratio>=1?'neg':''}">${fh(I.s)}</div></div></div>
+<div class="card st cp"><div class="g3"><div><small>Ore lucrate</small><div class="v">${fh(I.w)}</div></div><div><small>Ore noapte</small><div class="v">${fh(I.n)}</div></div><div><small>Ore SDSL</small><div class="v ${ratio>1?'neg':'pos'}">${fh(I.s)}</div></div></div>
 <div class="s" style="margin-top:6px">Normă personală <b>${fh(I.norm)}</b> (8h × ${I.wd-I.ex}) · generală <b>${fh(I.gen)}</b> (8h × ${I.wd})</div>
-<div class="bar ${ratio>=1?'r':ratio>=.9?'w':''}"><i style="width:${Math.min(100,ratio*100)}%"></i></div>
+<div class="bar ${ratio>1?'r':'g'}"><i style="width:${Math.min(100,ratio*100)}%"></i></div>
 <div class="s">Prag SDSL ${S.cfg.pct}% din ${fh(I.gen)}: <b>${fh(lim)}</b> (întregi <b>${Math.floor(lim/60)}h</b>) · ${Math.round(ratio*100)}% · ${I.s>Math.floor(lim/60)*60?`depășire <b class="neg">${fh(I.s-Math.floor(lim/60)*60)}</b> (${fh(I.s)} − ${Math.floor(lim/60)}h)`:`rămase <b>${fh(Math.floor(lim/60)*60-I.s)}</b>`}</div></div>
 <div class="dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Jo</span><span>Vi</span><span>Sâ</span><span>Du</span></div><div class="cal">${cells}</div>
 <h3>Ore suplimentare</h3><div class="card">
@@ -151,6 +162,32 @@ ${w?`<div class="f"><label>Minute în plus (negativ = mai puțin decât în șab
 function adjX(v,z){const i=$('#xm');if(!i)return;i.value=z?0:(+i.value||0)+v;updX()}
 function updX(){const i=$('#xm');if(!i)return;const m=Math.round(+i.value||0);$('#xt').textContent='Tură: '+fh(dB)+(m?(m>0?' + ':' − ')+fh(Math.abs(m)):'')+' = '+fh(dB+m)}
 function svD(k){const i=$('#xm'),n=$('#xn').value.trim(),m=i?Math.max(-720,Math.min(720,Math.round(+i.value||0))):0,o={};if(m)o.m=m;if(n)o.n=n;if(o.m||o.n)S.ex[k]=o;else delete S.ex[k];save();cl()}
+/* raport lunar A4 */
+const DOC_T=document.title;addEventListener('afterprint',()=>{document.title=DOC_T});
+function shStat(k){const t=tp(S.shifts[k]),r={w:0,n:0,s:0};if(!t||t.free)return r;const [y,m,d]=k.split('-').map(Number),[sh,sm]=t.s.split(':').map(Number),[eh,em]=t.e.split(':').map(Number);let st=sh*60+sm,en=eh*60+em;if(en<=st)en+=1440;en+=((S.ex||{})[k]||{}).m||0;if(en<st)en=st;
+for(let i=st;i<en;i++){const dt=new Date(y,m-1,d,0,i),h=dt.getHours(),a=dt.getFullYear(),b=dt.getMonth(),c=dt.getDate();r.w++;if(h>=22||h<6)r.n++;if(isWE(a,b,c)||isH(a,b,c))r.s++}return r}
+function repHtml(){const {y,m}=cur,R=compute(),I=info(y,m,R,{}),dim=new Date(y,m+1,0).getDate(),lim=I.gen*S.cfg.pct/100,fl=Math.floor(lim/60)*60,DN=['Du','Lu','Ma','Mi','Jo','Vi','Sâ'],P=x=>(x>0?'+':'')+fh(x);
+let xs=0,tw=0,tn=0,ts=0,used={},rows='',cells='<td></td>'.repeat((new Date(y,m,1).getDay()+6)%7);
+for(let d=1;d<=dim;d++){const k=dk(y,m,d),t=tp(S.shifts[k]),e=S.ex[k]||{},wd=new Date(y,m,d).getDay(),h=isH(y,m,d),we=isWE(y,m,d),w=t&&!t.free,st=shStat(k),tm=w?t.s+'–'+t.e:'';
+if(t)used[t.id]=t;if(w){xs+=e.m||0;tw+=st.w;tn+=st.n;ts+=st.s}
+rows+=`<tr class="${h||we?'o':''}"><td>${d}</td><td>${DN[wd]}</td><td>${h?'Sărbătoare':we?'Weekend':''}</td><td>${t?`<i class="dt" style="background:${t.c}"></i>${esc(t.n)}`:''}</td><td>${tm}</td><td>${w?fh(st.w)+(e.m?' ('+P(e.m)+')':''):''}</td><td>${w&&st.n?fh(st.n):''}</td><td>${w&&st.s?fh(st.s):''}</td><td class="nt">${esc(e.n||'')}</td></tr>`;
+cells+=`<td class="${h||we?'o':''}"><b>${d}${e.n?'*':''}</b>${t?`<div class="pl" style="background:${t.c}33;border-left:3px solid ${t.c}">${esc(t.n)}${w?'<br>'+tm.replace(/:00/g,''):''}${e.m&&w?'<br><u>'+P(e.m)+'</u>':''}</div>`:''}</td>`;
+if(wd===0&&d<dim)cells+='</tr><tr>'}
+const sm=[['Ore lucrate în lună',fh(I.w),''],['Ore de noapte (22:00–06:00)',fh(I.n),''],['Ore SDSL (weekend + sărbători)',fh(I.s),`prag ${S.cfg.pct}% din norma generală: ${fh(lim)} (întregi ${fl/60}h) · ${I.s>fl?'depășire '+fh(I.s-fl):'rămase '+fh(fl-I.s)}`],['Normă generală',fh(I.gen),`8h × ${I.wd} zile lucrătoare`],['Normă personală',fh(I.norm),`8h × ${I.wd-I.ex} zile`+(I.ex?` (${I.ex} excluse: concediu/învoire)`:'')],['Report din luna anterioară',fh(I.cin),I.manual?'introdus manual':''],['Total ore (lucrate + report)',fh(I.tot),''],['Ore suplimentare',fh(I.ot),I.ot<0?'deficit':''],['Compensate cu timp liber',fh(I.comp),''],['Report în luna următoare',fh(I.out),'']];
+if(xs)sm.splice(1,0,['din care peste program (net)',P(xs),'']);
+const half=Math.ceil(sm.length/2),tb=a=>`<table class="sm"><colgroup><col><col style="width:19mm"></colgroup>${a.map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td></tr>`).join('')}</table>`,dtl=sm.filter(r=>r[2]).map(r=>`<b>${r[0]}</b>: ${r[2]}`).join(' · '),
+lg=Object.values(used).map(t=>`<span class="lg"><i class="dt" style="background:${t.c}"></i>${esc(t.n)} ${t.free?'(liber'+(t.excl?', exclus din normă':'')+')':t.s+'–'+t.e}</span>`).join('');
+return `<div class="hd2"><h1>Situație lunară ture · ${LUNI[m]} ${y}</h1><span class="sub">Generat ${new Date().toLocaleString('ro-RO')}</span></div>
+<div class="sm2">${tb(sm.slice(0,half))}${tb(sm.slice(half))}</div><div class="dtl">${dtl}</div>
+<h2>Calendar</h2><table class="cl"><tr>${['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].map(x=>`<th>${x}</th>`).join('')}</tr><tr>${cells}</tr></table><div class="lgd">${lg}</div>
+<h2>Detaliu pe zile</h2><table class="dy"><colgroup>${[6,6,16,26,24,22,13,13,0].map(w=>w?`<col style="width:${w}mm">`:'<col>').join('')}</colgroup><tr><th>Zi</th><th></th><th>Tip zi</th><th>Tură</th><th>Interval</th><th>Ore</th><th>Noapte</th><th>SDSL</th><th>Notă</th></tr>${rows}<tr class="tt"><td colspan="5">Total (după ziua de început a turei)</td><td>${fh(tw)}</td><td>${fh(tn)}</td><td>${fh(ts)}</td><td></td></tr></table>
+<div class="fn">Rezumatul atribuie orele lunii în care sunt efectuate; tabelul le grupează după ziua în care începe tura.</div>`}
+function printRep(){let r=$('#rep');if(!r){r=document.createElement('div');r.id='rep';document.body.appendChild(r)}
+r.innerHTML='<div class="fw"><div class="fi">'+repHtml()+'</div></div>';r.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:194mm';
+const fi=r.querySelector('.fi'),fw=r.querySelector('.fw'),H=281*96/25.4*.985,h=fi.offsetHeight;let sc=1;
+if(h>H){sc=H/h;fi.style.transform='scale('+sc+')';fi.style.width=(100/sc)+'%'}
+fw.style.height=Math.ceil(fi.offsetHeight*sc)+'px';fw.style.overflow='hidden';r.style.cssText='';
+document.title='Situatie-ture-'+LUNI[cur.m]+'-'+cur.y;cl();setTimeout(()=>window.print(),200)}
 /* generator ciclu */
 function shG(){if(!gen.start)gen.start=dk(cur.y,cur.m,1);
 op(`<h2>Generator de ciclu <button onclick="cl()">✕</button></h2><div class="note" style="margin:0 0 8px">Alcătuiește ordinea zilelor (ex. Zi → Noapte → Liber → Liber); se repetă de la data de start.</div>
@@ -168,6 +205,7 @@ function shS(){op(`<h2>Setări <button onclick="cl()">✕</button></h2>
 <div class="f"><label>Prag alertă SDSL (% din norma lunară generală)</label><input type="number" min="1" max="100" value="${S.cfg.pct}" onchange="S.cfg.pct=Math.max(1,+this.value||40);save()"></div>
 <div class="f"><label>Alertă SDSL</label><div style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${S.cfg.alert?'checked':''} onchange="S.cfg.alert=this.checked;save()"><span class="note" style="margin:0">afișează avertisment la 90% și la depășirea pragului</span></div></div>
 <div class="note">Norma generală = 8h × zile lucrătoare (luni–vineri, fără sărbători legale) și stabilește dreptul SDSL; norma personală scade zilele de concediu/învoire și se folosește la orele suplimentare. Orele sunt atribuite lunii în care se efectuează (tura peste miezul nopții se împarte automat). Datele sunt salvate local pe acest dispozitiv.</div>
+<h3>Raport lunar</h3><p><button class="pr" style="width:100%" onclick="printRep()">Raport PDF / Tipărește · ${LUNI[cur.m]} ${cur.y}</button></p><div class="note" style="margin:0 0 6px">Format A4, cu toate datele lunii afișate. Se deschide fereastra de tipărire: alege „Salvează ca PDF” pentru descărcare sau imprimanta pentru tipărire.</div>
 <h3>Copie de siguranță</h3><div class="note" style="margin:0 0 8px">Datele se salvează automat pe acest dispozitiv. Pentru siguranță sau transfer pe alt telefon, exportă un fișier și importă-l pe celălalt dispozitiv. Ultima copie: <b>${S.bk?new Date(S.bk).toLocaleDateString('ro-RO'):'niciodată'}</b></div>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="pr" style="flex:1" onclick="bkExp()">Salvează copie (.json)</button>${navigator.share?'<button style="flex:1" onclick="bkShare()">Partajează</button>':''}<button style="flex:1" onclick="$('#imp').click()">Importă</button></p>
 <p><button class="dg" id="rs" onclick="rst(this)">Șterge toate datele</button></p>`)}
