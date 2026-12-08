@@ -76,7 +76,7 @@ shifts:{},cfg:{pct:40,alert:true},mon:{},ex:{}};
 try{const r=localStorage.getItem('ture_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const applyT=()=>{const t=S.cfg.theme==='light'?'light':'dark',m=document.querySelector('meta[name=theme-color]');document.documentElement.dataset.theme=t;if(m)m.content=t==='light'?'#f3f5f9':'#0b1220'};applyT();
 const save=()=>{try{localStorage.setItem('ture_v1',JSON.stringify(S))}catch(e){}};
-const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()},brush=(S.tpl[0]||{}).id,gen={seq:[],start:'',n:1},ed=null;
+const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()},brush='d',gen={seq:[],start:'',n:1},ed=null;
 const tp=id=>S.tpl.find(x=>x.id===id);
 const fh=m=>{const s=m<0?'-':'';m=Math.abs(Math.round(m));return s+Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
 const r2=x=>Math.round(x*100)/100;
