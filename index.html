@@ -41,7 +41,7 @@ button:disabled{opacity:.3;cursor:default}html{background:var(--bg)}#rep{display
 .c{min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden;cursor:pointer}
 .c.off{background:color-mix(in srgb,var(--red) 6%,var(--card))}.c.td{outline:2px solid var(--acc);outline-offset:-1px}
 .dn{font-size:11.5px;font-weight:600;padding-left:2px}.c.off .dn{color:var(--red)}.dn.hl::after{content:"•";margin-left:2px}
-.p{background:color-mix(in srgb,var(--c) 22%,transparent);border-left:3px solid var(--c);border-radius:5px;padding:2px 3px;font-size:9.5px;line-height:1.15;overflow:hidden}
+.p{flex:1;background:color-mix(in srgb,var(--c) 22%,transparent);border-left:3px solid var(--c);border-radius:5px;padding:2px 3px;font-size:9.5px;line-height:1.15;overflow:hidden}
 .p b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p i{font-style:normal;color:var(--mut);font-size:9px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);gap:10px}.row:last-child{border:0}
 .row span{color:var(--mut)}.row b{font-weight:600}.row input{width:84px;text-align:right;padding:6px 8px;border:1px solid var(--line);background:var(--bg);border-radius:8px}
@@ -126,7 +126,7 @@ ${al}
 <div class="row"><span>− Compensate cu timp liber (ore)</span><input type="number" step="0.25" min="0" inputmode="decimal" value="${r2(I.comp/60)}" onchange="setP(this.value)"></div>
 <div class="row"><span><b style="color:var(--ink)">Report în luna următoare</b></span><b>${fh(I.out)}</b></div>
 </div>${nh}`;
-$('#pal').innerHTML=S.tpl.map(t=>`<button class="chip ${brush===t.id?'on':''}" style="--c:${t.c}" onclick="setB('${t.id}')">${esc(t.n)}</button>`).join('')+`<button class="chip ${brush==='d'?'on':''}" style="--c:#f59e0b" onclick="setB('d')">📝 Detalii</button><button class="chip ${brush==='x'?'on':''}" style="--c:#94a3b8" onclick="setB('x')">⌫ Șterge</button>`}
+$('#pal').innerHTML=`<button class="chip ${brush==='d'?'on':''}" style="--c:#f59e0b" onclick="setB('d')">📝 Detalii</button>`+S.tpl.map(t=>`<button class="chip ${brush===t.id?'on':''}" style="--c:${t.c}" onclick="setB('${t.id}')">${esc(t.n)}</button>`).join('')+`<button class="chip ${brush==='x'?'on':''}" style="--c:#94a3b8" onclick="setB('x')">⌫ Șterge</button>`}
 function nav(d){cur.m+=d;if(cur.m>11){cur.m=0;cur.y++}if(cur.m<0){cur.m=11;cur.y--}render()}
 function goToday(){cur={y:now.getFullYear(),m:now.getMonth()};render()}
 function setB(id){brush=id;render()}
@@ -192,7 +192,7 @@ document.title='Situatie-ture-'+LUNI[cur.m]+'-'+cur.y;cl();setTimeout(()=>window
 function shG(){if(!gen.start)gen.start=dk(cur.y,cur.m,1);
 op(`<h2>Generator de ciclu <button onclick="cl()">✕</button></h2><div class="note" style="margin:0 0 8px">Alcătuiește ordinea zilelor (ex. Zi → Noapte → Liber → Liber); se repetă de la data de start.</div>
 <div class="f"><label>Data de start</label><input id="gs" type="date" value="${gen.start}" onchange="gen.start=this.value"></div>
-<div class="f"><label>Aplică pe</label><select id="gn" onchange="gen.n=+this.value">${[1,2,3,6].map(n=>`<option value="${n}" ${gen.n===n?'selected':''}>${n} ${n==1?'lună':'luni'}</option>`).join('')}</select></div>
+<div class="f"><label>Aplică pe</label><select id="gn" onchange="gen.n=+this.value">${[1,2,3,6,12].map(n=>`<option value="${n}" ${gen.n===n?'selected':''}>${n} ${n==1?'lună':'luni'}</option>`).join('')}</select></div>
 <div class="f"><label>Secvență (${gen.seq.length} zile)</label><div class="seq">${gen.seq.map((id,i)=>{const t=tp(id)||{n:'—',c:'#94a3b8'};return `<button class="chip on" style="--c:${t.c}" onclick="gen.seq.splice(${i},1);shG()">${i+1}. ${esc(t.n)} ✕</button>`}).join('')||'<span class="note">Adaugă zile din lista de mai jos</span>'}</div></div>
 <div class="seq">${S.tpl.map(t=>`<button class="chip" style="--c:${t.c}" onclick="gen.seq.push('${t.id}');shG()">+ ${esc(t.n)}</button>`).join('')}<button class="chip" style="--c:#94a3b8" onclick="gen.seq.push('');shG()">+ Gol</button></div>
 <p style="display:flex;gap:8px"><button class="pr" style="flex:1" onclick="apG()">Aplică ciclul</button><button onclick="gen.seq=[];shG()">Golește</button></p>`)}
